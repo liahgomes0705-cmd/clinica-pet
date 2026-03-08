@@ -1,0 +1,35 @@
+{
+  "name": "clinica-pet-backend",
+  "version": "1.0.0",
+  "description": "Backend para sistema de clínica veterinária",
+  "main": "dist/app.js",
+  "scripts": {
+    "dev": "npx --prefix .. tsx watch src/app.ts",
+    "build": "tsc",
+    "start": "node dist/app.js",
+    "db:migrate": "npx --prefix .. prisma migrate dev",
+    "db:migrate:deploy": "npx --prefix .. prisma migrate deploy",
+    "db:generate": "npx --prefix .. prisma generate",
+    "db:seed": "npx --prefix .. tsx prisma/seed.ts",
+    "db:studio": "npx --prefix .. prisma studio",
+    "db:reset": "npx --prefix .. prisma migrate reset"
+  },
+  "dependencies": {
+    "@prisma/client": "^5.22.0",
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.0",
+    "@types/jsonwebtoken": "^9.0.7",
+    "@types/node": "^22.10.2",
+    "prisma": "^5.22.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

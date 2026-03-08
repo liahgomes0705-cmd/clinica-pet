@@ -1,0 +1,30 @@
+# Dependências
+node_modules/
+
+# Banco de dados (não enviar dados reais)
+backend/prisma/dev.db
+backend/prisma/dev.db-journal
+backend/prisma/*.db
+
+# Variáveis de ambiente (contém senhas)
+.env
+backend/.env
+
+# Build
+dist/
+backend/dist/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+
+# Cache
+.cache/

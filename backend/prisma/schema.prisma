@@ -1,0 +1,161 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Cargos: VETERINARIO | RECEPCIONISTA | TOSADOR
+// StatusConsulta: AGENDADA | EM_ANDAMENTO | CONCLUIDA | CANCELADA
+// TipoAtendimento: CONSULTA | RETORNO | EMERGENCIA | CIRURGIA
+// TipoProcedimento: BANHO | TOSA | CIRURGIA | EXAME | OUTRO
+// FormaPagamento: DINHEIRO | CARTAO_CREDITO | CARTAO_DEBITO | PIX | CONVENIO
+// StatusPagamento: PENDENTE | PAGO | CANCELADO
+// TipoNotificacao: CONSULTA | VACINA | RETORNO
+
+model Funcionario {
+  id        Int      @id @default(autoincrement())
+  nome      String
+  cargo     String   // VETERINARIO | RECEPCIONISTA | TOSADOR
+  email     String   @unique
+  senha     String
+  telefone  String?
+  ativo     Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  consultas     Consulta[]
+  procedimentos Procedimento[]
+}
+
+model Cliente {
+  id        Int      @id @default(autoincrement())
+  nome      String
+  cpf       String?  @unique
+  telefone  String
+  email     String?
+  endereco  String?
+  cidade    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  pets         Pet[]
+  notificacoes Notificacao[]
+}
+
+model Pet {
+  id             Int       @id @default(autoincrement())
+  nome           String
+  especie        String
+  raca           String?
+  sexo           String?
+  dataNascimento DateTime?
+  peso           Float?
+  pelagem        String?
+  observacoes    String?
+  clienteId      Int
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  cliente       Cliente        @relation(fields: [clienteId], references: [id])
+  consultas     Consulta[]
+  vacinas       Vacina[]
+  procedimentos Procedimento[]
+}
+
+model Consulta {
+  id              Int      @id @default(autoincrement())
+  petId           Int
+  veterinarioId   Int
+  tipoAtendimento String   @default("CONSULTA") // CONSULTA | RETORNO | EMERGENCIA | CIRURGIA
+  dataHora        DateTime
+  status          String   @default("AGENDADA")  // AGENDADA | EM_ANDAMENTO | CONCLUIDA | CANCELADA
+  observacoes     String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  pet         Pet          @relation(fields: [petId], references: [id])
+  veterinario Funcionario  @relation(fields: [veterinarioId], references: [id])
+  atendimento Atendimento?
+  financeiro  Financeiro[]
+}
+
+model Atendimento {
+  id          Int      @id @default(autoincrement())
+  consultaId  Int      @unique
+  sintomas    String?
+  diagnostico String?
+  prescricao  String?
+  observacoes String?
+  peso        Float?
+  temperatura Float?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  consulta Consulta @relation(fields: [consultaId], references: [id])
+}
+
+model Vacina {
+  id            Int       @id @default(autoincrement())
+  petId         Int
+  nome          String
+  dataAplicacao DateTime
+  proximaDose   DateTime?
+  lote          String?
+  fabricante    String?
+  veterinario   String?
+  observacoes   String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  pet Pet @relation(fields: [petId], references: [id])
+}
+
+model Procedimento {
+  id            Int      @id @default(autoincrement())
+  petId         Int
+  funcionarioId Int?
+  tipo          String   // BANHO | TOSA | CIRURGIA | EXAME | OUTRO
+  descricao     String?
+  data          DateTime
+  observacoes   String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  pet         Pet          @relation(fields: [petId], references: [id])
+  funcionario Funcionario? @relation(fields: [funcionarioId], references: [id])
+  financeiro  Financeiro[]
+}
+
+model Financeiro {
+  id             Int      @id @default(autoincrement())
+  consultaId     Int?
+  procedimentoId Int?
+  descricao      String
+  valor          Float
+  formaPagamento String   @default("DINHEIRO") // DINHEIRO | CARTAO_CREDITO | CARTAO_DEBITO | PIX | CONVENIO
+  status         String   @default("PENDENTE") // PENDENTE | PAGO | CANCELADO
+  data           DateTime @default(now())
+  observacoes    String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  consulta     Consulta?     @relation(fields: [consultaId], references: [id])
+  procedimento Procedimento? @relation(fields: [procedimentoId], references: [id])
+}
+
+model Notificacao {
+  id        Int      @id @default(autoincrement())
+  clienteId Int
+  tipo      String   // CONSULTA | VACINA | RETORNO
+  mensagem  String
+  dataEnvio DateTime?
+  enviada   Boolean  @default(false)
+  lida      Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  cliente Cliente @relation(fields: [clienteId], references: [id])
+}

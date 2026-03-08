@@ -1,0 +1,25 @@
+{
+  "name": "clinica-pet",
+  "version": "1.0.0",
+  "description": "Sistema de atendimento interno para clínica veterinária",
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "concurrently -n backend,frontend -c blue,green \"npm run dev -w backend\" \"npm run dev -w frontend\"",
+    "build": "npm run build --workspace=backend && npm run build --workspace=frontend",
+    "db:migrate": "npm run db:migrate --workspace=backend",
+    "db:seed": "npm run db:seed --workspace=backend",
+    "db:studio": "npm run db:studio --workspace=backend",
+    "install:all": "npm install",
+    "bmad:install": "npx bmad-method install"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "bmad-method": "^6.0.4",
+    "concurrently": "^8.2.2"
+  }
+}
